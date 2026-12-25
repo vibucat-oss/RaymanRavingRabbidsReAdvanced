@@ -23,6 +23,7 @@ Milestone 1: boot and run natively on PC (working; hardening pending).
 - [x] Identify ROM metadata and save hardware
 - [x] Build a playable host executable (HLE profile)
 - [x] Verify cold boot, title screen, menus and intro scene with input-script runs
+- [x] Enable BIOS-free HLE + adaptive widescreen and runtime self-heal compilation
 - [ ] Replace runtime self-heal gaps with static `[[extra_func]]` / config entries
 - [ ] Verify and harden EEPROM saving
 
@@ -31,11 +32,17 @@ Milestone 1: boot and run natively on PC (working; hardening pending).
 - `gbarecomp/src/runtime/bios_hle.cpp`: in BIOS-free native mode, decline
   `Halt` / `IntrWait` / `VBlankIntrWait` SWIs so they enter the SVC vector and
   are serviced by the firmware-interrupt HLE (`bios_interrupt_hle.cpp`).
-- `gbarecomp/CMakeLists.txt`: bake the absolute engine source path into
-  `GBARECOMP_SRC_DIR` so runtime self-heal compilation finds the shim headers.
+  This is already present in the pinned `gbarecomp` commit (`3164642`).
+- `CMakeLists.txt`: overrides `GBARECOMP_SRC_DIR` on `gbarecomp_runtime` with
+  the absolute engine source path, so runtime self-heal compilation finds the
+  shim headers regardless of the working directory (without patching the
+  submodule checkout). It also propagates the MinGW64 prefix via
+  `CMAKE_PREFIX_PATH` for the bootstrapped host recompiler configure.
 - Bundled TinyCC is staged under `build/overlay_toolchain/tcc` via
-  `gbarecomp/tools/fetch_tcc.ps1`; `build/overlay_toolchain/include` must also
-  contain `overlay_abi.h` (copied from the engine).
+  `powershell -ExecutionPolicy Bypass -File gbarecomp/tools/fetch_tcc.ps1`
+  `-Toolchain build/overlay_toolchain -EngineRoot gbarecomp`; this also stages
+  `overlay_abi.h` and the other overlay shim headers in
+  `build/overlay_toolchain/include`.
 - `logs/` contains captured boot, menu and self-heal logs plus frame dumps.
 
 ## Layout
@@ -53,12 +60,25 @@ The engine plus launcher produce the executable. From this directory, with
 MSYS2 MinGW64 GCC, Ninja, Python 3.11+ and CMake:
 
 ```powershell
+$env:PATH = "C:\msys64\mingw64\bin;" + $env:PATH
 python gbarecomp/tools/build_game.py `
   --project-root . --target RaymanRavingRabbidsRecomp `
-  --rom "../Rayman - Raving Rabbids (Europe) (En,Fr,De,Es,It,Nl).gba" `
+  --rom ".\Rayman - Raving Rabbids (Europe) (En,Fr,De,Es,It,Nl).gba" `
   --build-dir build --jobs 4
 ```
 
 The default `quick` profile enables development checks; pass
 `--profile release` for an optimized build. No `--bios` is needed for the
-default HLE build.
+default HLE build. Initialize the engine's recursive submodules once with
+`git -C gbarecomp submodule update --init --recursive`.
+
+For a release-style standalone executable (self-heal without a host g++),
+stage the bundled TinyCC toolchain next to the output executable:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File gbarecomp/tools/fetch_tcc.ps1 `
+  -Toolchain build/overlay_toolchain -EngineRoot gbarecomp
+```
+
+A bounded headless smoke test: `.\build\RaymanRavingRabbidsRecomp.exe
+--no-window --frames 1500` (with `C:\msys64\mingw64\bin` on `PATH`).
