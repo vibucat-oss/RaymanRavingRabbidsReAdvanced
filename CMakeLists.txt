@@ -7,4 +7,4 @@ gbarecomp_add_game(RaymanRavingRabbidsRecomp
     CONFIG game.toml
     DEBUG_PORT 19880
     WINDOW_TITLE "RaymanRavingRabbidsRecomp"
-    SOURCES src/main.cpp)
+    SOURCES src/main.cpp src/widescreen.cpp)

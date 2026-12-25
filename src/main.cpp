@@ -1,4 +1,5 @@
 #include "game_entry.h"
+#include "widescreen.h"
 
 namespace {
 
@@ -15,8 +16,7 @@ void configure(gbarecomp::RunOptions& opts, bool mobile) {
     opts.launcher_region = "EUR";
     opts.launcher_game_config = "game.toml";
     opts.launcher_save_path = "saves/rayman_raving_rabbids_eu.sav";
-    opts.launcher_expose_widescreen = false;
-    opts.launcher_expose_adaptive_view = false;
+    rrr::configure_widescreen(opts);
 }
 
 }  // namespace

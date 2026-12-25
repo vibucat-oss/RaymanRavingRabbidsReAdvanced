@@ -12,8 +12,37 @@ load_address = 0x08000000
 size = 0x01000000
 entry_pc = 0x08000000
 speculative_literal_harvest = true
+aot_scan_start = 0x080000C0
+aot_scan_end = 0x08053000
 static_resume_all = true
 codegen_shards = 32
+
+# Remaining entries in the main scene/mode dispatch table at 0x08609580
+# (auto-walk stops at the first NULL slot 0x086095B8).
+[[extra_func]]
+addr = 0x08008F50
+mode = "thumb"
+note = "scene table 0x086095C8"
+
+[[extra_func]]
+addr = 0x08009048
+mode = "thumb"
+note = "scene table 0x086095D0 (stub)"
+
+[[extra_func]]
+addr = 0x0800902C
+mode = "thumb"
+note = "scene table 0x086095DC"
+
+[[extra_func]]
+addr = 0x08007FD8
+mode = "thumb"
+note = "scene table 0x086095E4"
+
+[[extra_func]]
+addr = 0x0800904C
+mode = "thumb"
+note = "scene table 0x086095F4"
 
 [identity]
 sha1 = "78e51cb33f52ebd17383faf0f153d91e677dcac9"
@@ -36,8 +65,8 @@ window_title = "RaymanRavingRabbidsRecomp"
 
 [video]
 screen = "frontlit"
-view_width = 240
-resize_view = false
+view_width = 284
+resize_view = true
 
 [audio]
 shadow = false
