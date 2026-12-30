@@ -65,7 +65,7 @@ window_title = "RaymanRavingRabbidsRecomp"
 
 [video]
 screen = "frontlit"
-view_width = 284
+view_width = 480
 resize_view = true
 
 [audio]

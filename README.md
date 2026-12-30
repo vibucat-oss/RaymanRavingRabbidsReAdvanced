@@ -27,6 +27,26 @@ Milestone 1: boot and run natively on PC (working; hardening pending).
 - [ ] Replace runtime self-heal gaps with static `[[extra_func]]` / config entries
 - [ ] Verify and harden EEPROM saving
 
+### Adaptive widescreen
+
+The port expands the GBA's native 240×160 viewport into a 16:9 widescreen
+display. The default view is **480×270** (extra 120 px on each side and 110 px
+above), selectable alongside 3:2 native (240×160), 21:9 (560×240) and 32:9
+(640×180) from the launcher or via `config.ini` (`aspect_index`: 0–3).
+`--view-width <px>` overrides the width at runtime.
+
+- During gameplay the extra margins render authored level scenery: the BG2
+  world layer (including off-screen slices streamed from ROM) and off-screen
+  world sprites are composited into the margins, with BG3 parallax verified
+  against VRAM.
+- The expanded view is bounded by the level room around the camera. Near a
+  room edge the native 240×160 viewport slides toward that wall instead of
+  letting the margins run into empty map cells/backdrop fill.
+- Screen-space BG0/BG1 UI (dialogue boxes, text, pause overlays) stays on the
+  native 240×160 canvas and is suppressed outside it.
+- Non-gameplay scenes (boot logos, cutscenes, title, menus) are presented as a
+  full-bleed nearest-neighbor upscale of the native image.
+
 ### Local engine fixes required so far
 
 - `gbarecomp/src/runtime/bios_hle.cpp`: in BIOS-free native mode, decline
